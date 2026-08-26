@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>政策 → 资金 → 二级市场 传导监测体系</title>
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
 <style>
   :root {
     --bg: #0b0f14;
@@ -26,7 +27,7 @@
     line-height: 1.7;
     -webkit-font-smoothing: antialiased;
   }
-  .wrap { max-width: 900px; margin: 0 auto; padding: 48px 24px 80px; }
+  .wrap { max-width: 960px; margin: 0 auto; padding: 48px 24px 80px; }
   .hero { text-align: center; padding: 32px 0 40px; }
   .hero h1 {
     font-size: 34px; font-weight: 700; letter-spacing: 1px;
@@ -41,7 +42,7 @@
   }
   .badge b { color: var(--text); font-size: 16px; }
 
-  section { margin-top: 44px; }
+  section { margin-top: 48px; }
   h2 {
     font-size: 21px; font-weight: 600; margin-bottom: 6px;
     padding-left: 12px; border-left: 3px solid var(--accent);
@@ -65,6 +66,17 @@
   .node.todo .t { color: var(--todo); }
   .arrow { color: var(--dim); font-size: 24px; padding: 0 10px; }
 
+  /* 桑基图 */
+  #sankey {
+    width: 100%; height: 420px;
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: 12px; margin-top: 10px;
+  }
+  .legend { display: flex; gap: 18px; margin-top: 12px; font-size: 12px; color: var(--dim); }
+  .legend .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 5px; }
+  .legend .dot.on { background: var(--done); }
+  .legend .dot.off { background: var(--todo); }
+
   /* 架构 */
   .arch {
     background: var(--panel); border: 1px solid var(--border);
@@ -80,12 +92,18 @@
     content: ""; position: absolute; left: 8px; top: 6px; bottom: 6px;
     width: 2px; background: var(--border);
   }
-  .tl-item { position: relative; margin-bottom: 22px; }
+  .tl-item {
+    position: relative; margin-bottom: 22px; padding: 10px 14px;
+    border-radius: 10px; transition: background .25s, transform .25s;
+  }
+  .tl-item:hover { background: var(--panel2); transform: translateX(4px); }
   .tl-item::before {
-    content: ""; position: absolute; left: -24px; top: 6px;
+    content: ""; position: absolute; left: -24px; top: 16px;
     width: 10px; height: 10px; border-radius: 50%;
     background: var(--accent); border: 2px solid var(--bg);
+    transition: background .25s, transform .25s;
   }
+  .tl-item:hover::before { background: var(--accent2); transform: scale(1.3); }
   .tl-item.end::before { background: var(--done); }
   .tl-date { font-size: 12px; color: var(--dim); font-family: Consolas, monospace; }
   .tl-title { font-weight: 600; margin: 2px 0; }
@@ -97,8 +115,9 @@
   .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
   .card {
     background: var(--panel); border: 1px solid var(--border);
-    border-radius: 12px; padding: 18px;
+    border-radius: 12px; padding: 18px; transition: border-color .25s, transform .25s;
   }
+  .card:hover { border-color: var(--accent); transform: translateY(-2px); }
   .card .num { font-size: 26px; font-weight: 700; color: var(--accent); }
   .card .label { color: var(--dim); font-size: 13px; margin-top: 4px; }
 
@@ -145,22 +164,13 @@
   <section>
     <h2>产品 Vision</h2>
     <div class="hint">核心命题：政策如何变成钱。监测一条政策从发布到影响二级市场资金与价格的完整传导路径。</div>
-    <div class="chain">
-      <div class="node done">
-        <div class="t">政策</div>
-        <div class="d">国发 / 国办发 / 国务院令<br>→ 部委 / 地方落实</div>
-      </div>
-      <div class="arrow">→</div>
-      <div class="node todo">
-        <div class="t">资金</div>
-        <div class="d">行业资金流向<br>概念板块异动</div>
-      </div>
-      <div class="arrow">→</div>
-      <div class="node todo">
-        <div class="t">二级市场</div>
-        <div class="d">股价 / 期货反应<br>量化信号验证</div>
-      </div>
+
+    <div id="sankey"></div>
+    <div class="legend">
+      <span><span class="dot on"></span>已打通（政策 → 部委/地方）</span>
+      <span><span class="dot off"></span>待接入（资金 → 二级市场）</span>
     </div>
+
     <div class="quote">
       已打通 <b style="color:var(--done)">政策链条</b>（政策 → 部委/地方，13 条追踪 + 完整落地案例）。
       下一半 <b>资金链条</b>（政策 → 资金流向 → 二级市场）与作者的量化研究背景（行业资金流向分析、IM 股指期货择时）天然衔接——这是整个体系的终极终点。
@@ -188,7 +198,7 @@
   <!-- 国发7号案例 -->
   <section>
     <h2>真实追踪案例：国发〔2026〕7号</h2>
-    <div class="hint">一条政策从中央发布到省级落地，系统持续追踪了 3 个月。</div>
+    <div class="hint">一条政策从中央发布到省级落地，系统持续追踪了 3 个月。悬停查看高亮。</div>
     <div class="timeline">
       <div class="tl-item">
         <div class="tl-date">2026-04-21</div>
@@ -249,9 +259,61 @@
       <span class="tag">cron 定时任务</span>
       <span class="tag">JSON 状态归档</span>
       <span class="tag">多源 RSS</span>
+      <span class="tag">ECharts 可视化</span>
     </div>
   </section>
 
 </div>
+
+<script>
+  // ===== 桑基图：政策 → 资金 → 二级市场 传导流向 =====
+  const ON = '#35d0a5';    // 已打通
+  const OFF = '#5a6b7d';   // 待接入
+  const chart = echarts.init(document.getElementById('sankey'), null, { renderer: 'canvas' });
+
+  chart.setOption({
+    backgroundColor: 'transparent',
+    tooltip: {
+      trigger: 'item',
+      triggerOn: 'mousemove',
+      formatter: p => {
+        if (p.dataType === 'edge') {
+          const done = p.data.done;
+          return `${p.data.source} → ${p.data.target}<br/>状态：${done ? '✅ 已打通' : '⏳ 待接入'}`;
+        }
+        return `${p.name}<br/>状态：${p.data.done ? '✅ 已打通' : '⏳ 待接入'}`;
+      }
+    },
+    series: [{
+      type: 'sankey',
+      left: 20, right: 20, top: 20, bottom: 20,
+      nodeWidth: 18,
+      nodeGap: 16,
+      nodeAlign: 'justify',
+      layoutIterations: 32,
+      label: {
+        color: '#e6edf3', fontSize: 13,
+        formatter: p => `${p.name} ${p.data.done ? '✅' : '⏳'}`
+      },
+      lineStyle: { color: 'gradient', opacity: 0.35, curveness: 0.5 },
+      data: [
+        { name: '政策',    itemStyle: { color: ON },  done: true },
+        { name: '部委落实', itemStyle: { color: ON },  done: true },
+        { name: '地方落实', itemStyle: { color: ON },  done: true },
+        { name: '行业资金流向', itemStyle: { color: OFF }, done: false },
+        { name: '二级市场价格', itemStyle: { color: OFF }, done: false }
+      ],
+      links: [
+        { source: '政策',   target: '部委落实',     value: 13, done: true },
+        { source: '政策',   target: '地方落实',     value: 34, done: true },
+        { source: '部委落实', target: '行业资金流向', value: 8,  done: false },
+        { source: '地方落实', target: '行业资金流向', value: 20, done: false },
+        { source: '行业资金流向', target: '二级市场价格', value: 28, done: false }
+      ]
+    }]
+  });
+
+  window.addEventListener('resize', () => chart.resize());
+</script>
 </body>
 </html>
