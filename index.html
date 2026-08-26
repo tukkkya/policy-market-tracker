@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>政策 → 资金 → 二级市场 传导监测体系</title>
+<style>
+  :root {
+    --bg: #0b0f14;
+    --panel: #131a22;
+    --panel2: #1a232e;
+    --border: #263241;
+    --text: #e6edf3;
+    --dim: #8b98a5;
+    --accent: #4da3ff;
+    --accent2: #35d0a5;
+    --warn: #f0b429;
+    --done: #35d0a5;
+    --todo: #5a6b7d;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
+    line-height: 1.7;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 900px; margin: 0 auto; padding: 48px 24px 80px; }
+  .hero { text-align: center; padding: 32px 0 40px; }
+  .hero h1 {
+    font-size: 34px; font-weight: 700; letter-spacing: 1px;
+    background: linear-gradient(120deg, #4da3ff, #35d0a5);
+    -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .hero .sub { color: var(--dim); margin-top: 10px; font-size: 15px; }
+  .badge-row { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; margin-top: 22px; }
+  .badge {
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: 20px; padding: 7px 16px; font-size: 13px; color: var(--dim);
+  }
+  .badge b { color: var(--text); font-size: 16px; }
+
+  section { margin-top: 44px; }
+  h2 {
+    font-size: 21px; font-weight: 600; margin-bottom: 6px;
+    padding-left: 12px; border-left: 3px solid var(--accent);
+  }
+  .hint { color: var(--dim); font-size: 13px; margin-bottom: 16px; padding-left: 15px; }
+
+  /* Vision 链条 */
+  .chain {
+    display: flex; align-items: center; justify-content: center;
+    gap: 0; flex-wrap: wrap; margin: 20px 0;
+  }
+  .node {
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: 12px; padding: 16px 22px; text-align: center; min-width: 130px;
+  }
+  .node .t { font-size: 16px; font-weight: 600; }
+  .node .d { font-size: 12px; color: var(--dim); margin-top: 4px; }
+  .node.done { border-color: var(--done); }
+  .node.done .t { color: var(--done); }
+  .node.todo { border-style: dashed; }
+  .node.todo .t { color: var(--todo); }
+  .arrow { color: var(--dim); font-size: 24px; padding: 0 10px; }
+
+  /* 架构 */
+  .arch {
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: 12px; padding: 20px; font-family: "SF Mono", Consolas, monospace;
+    font-size: 13px; line-height: 2;
+  }
+  .arch .flow { color: var(--accent2); }
+  .arch .note { color: var(--dim); }
+
+  /* 时间线 */
+  .timeline { position: relative; padding-left: 28px; }
+  .timeline::before {
+    content: ""; position: absolute; left: 8px; top: 6px; bottom: 6px;
+    width: 2px; background: var(--border);
+  }
+  .tl-item { position: relative; margin-bottom: 22px; }
+  .tl-item::before {
+    content: ""; position: absolute; left: -24px; top: 6px;
+    width: 10px; height: 10px; border-radius: 50%;
+    background: var(--accent); border: 2px solid var(--bg);
+  }
+  .tl-item.end::before { background: var(--done); }
+  .tl-date { font-size: 12px; color: var(--dim); font-family: Consolas, monospace; }
+  .tl-title { font-weight: 600; margin: 2px 0; }
+  .tl-desc { color: var(--dim); font-size: 14px; }
+  .tl-link { color: var(--accent); font-size: 12px; text-decoration: none; word-break: break-all; }
+  .tl-link:hover { text-decoration: underline; }
+
+  /* 卡片网格 */
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+  .card {
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: 12px; padding: 18px;
+  }
+  .card .num { font-size: 26px; font-weight: 700; color: var(--accent); }
+  .card .label { color: var(--dim); font-size: 13px; margin-top: 4px; }
+
+  /* 假信号 */
+  .signal {
+    background: var(--panel); border: 1px solid var(--warn);
+    border-radius: 12px; padding: 18px; margin-top: 14px;
+  }
+  .signal .tag {
+    display: inline-block; background: rgba(240,180,41,.15); color: var(--warn);
+    font-size: 12px; padding: 2px 10px; border-radius: 10px; margin-bottom: 8px;
+  }
+
+  /* 技术标签 */
+  .tags { display: flex; flex-wrap: wrap; gap: 8px; }
+  .tag {
+    background: var(--panel2); border: 1px solid var(--border);
+    border-radius: 8px; padding: 5px 12px; font-size: 12px; color: var(--dim);
+  }
+
+  .quote {
+    border-left: 3px solid var(--accent2); background: var(--panel);
+    padding: 14px 18px; border-radius: 0 10px 10px 0; margin-top: 18px;
+    color: var(--dim); font-size: 14px;
+  }
+  .quote b { color: var(--text); }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="hero">
+    <h1>政策 → 资金 → 二级市场</h1>
+    <div class="sub">AI Agent 驱动的政策传导链追踪系统 · 个人项目 · 2026.04–至今</div>
+    <div class="badge-row">
+      <div class="badge">连续运行 <b>3 个月</b></div>
+      <div class="badge">新闻日报 <b>51 期</b></div>
+      <div class="badge">政策追踪 <b>13 条</b></div>
+      <div class="badge">数据源 <b>6 站点</b></div>
+    </div>
+  </div>
+
+  <!-- Vision -->
+  <section>
+    <h2>产品 Vision</h2>
+    <div class="hint">核心命题：政策如何变成钱。监测一条政策从发布到影响二级市场资金与价格的完整传导路径。</div>
+    <div class="chain">
+      <div class="node done">
+        <div class="t">政策</div>
+        <div class="d">国发 / 国办发 / 国务院令<br>→ 部委 / 地方落实</div>
+      </div>
+      <div class="arrow">→</div>
+      <div class="node todo">
+        <div class="t">资金</div>
+        <div class="d">行业资金流向<br>概念板块异动</div>
+      </div>
+      <div class="arrow">→</div>
+      <div class="node todo">
+        <div class="t">二级市场</div>
+        <div class="d">股价 / 期货反应<br>量化信号验证</div>
+      </div>
+    </div>
+    <div class="quote">
+      已打通 <b style="color:var(--done)">政策链条</b>（政策 → 部委/地方，13 条追踪 + 完整落地案例）。
+      下一半 <b>资金链条</b>（政策 → 资金流向 → 二级市场）与作者的量化研究背景（行业资金流向分析、IM 股指期货择时）天然衔接——这是整个体系的终极终点。
+    </div>
+  </section>
+
+  <!-- 政策链条架构 -->
+  <section>
+    <h2>政策链条追踪（已实现）</h2>
+    <div class="hint">自动追踪一份中央政策文件从发布到地方/部委落地的完整路径。</div>
+    <div class="arch">
+      <span class="flow">国发（定方向）→ 国办发（出方案）→ 部委 / 地方（落实）</span><br>
+      <span class="note"># 双向追踪各 60 天窗口，自动归档完整传导链</span><br>
+      <span class="note"># 往前追溯上位国发 | 往后跟踪部委 + 34 省地方</span>
+    </div>
+    <div class="tags" style="margin-top:14px;">
+      <span class="tag">AB 双跑容错</span>
+      <span class="tag">四层动作过滤</span>
+      <span class="tag">4-gram 滑动匹配</span>
+      <span class="tag">curl_cffi 反爬</span>
+      <span class="tag">搜狗微信 + 政府网站</span>
+    </div>
+  </section>
+
+  <!-- 国发7号案例 -->
+  <section>
+    <h2>真实追踪案例：国发〔2026〕7号</h2>
+    <div class="hint">一条政策从中央发布到省级落地，系统持续追踪了 3 个月。</div>
+    <div class="timeline">
+      <div class="tl-item">
+        <div class="tl-date">2026-04-21</div>
+        <div class="tl-title">国务院发布《关于推进服务业扩能提质的意见》</div>
+        <div class="tl-desc">国发〔2026〕7号 · 定方向：到 2030 年服务业扩能提质</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-date">2026-05-31</div>
+        <div class="tl-title">系统首次捕获并纳入追踪池</div>
+        <div class="tl-desc">关键词四维度主题匹配命中，建立追踪档案</div>
+      </div>
+      <div class="tl-item end">
+        <div class="tl-date">2026-08-25</div>
+        <div class="tl-title">追踪到《广东省推进服务业扩能提质实施方案》</div>
+        <div class="tl-desc">广东率先响应：力争 2030 年产业增加值突破 11 万亿，传导链走完关键一步</div>
+        <a class="tl-link" href="https://www.gd.gov.cn/zwgk/zcjd/bmjd/content/post_4913895.html" target="_blank">政府原文 · 广东省政府官网</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 假信号识别 -->
+  <section>
+    <h2>信号质量：能识别假信号</h2>
+    <div class="hint">追踪不是"关键词命中就行"，系统会识别误匹配，避免假传导链。</div>
+    <div class="signal">
+      <span class="tag">假信号识别</span>
+      <div style="font-size:14px;">
+        国发〔2026〕16号《就业优先"十五五"规划》下游匹配到一条 <b>"契税公告"</b>——实为 2024 年第 16 号契税文被关键词"16号"误中。
+        系统识别为假信号，未纳入真实传导链。
+      </div>
+    </div>
+    <div class="quote" style="border-color:var(--accent);">
+      价值在 <b>清单化</b>：油气管网规划 = 能源基建开闸；建筑市场监管收紧 = 合规成本上抬。
+      <span style="color:var(--dim)">—— 从政策条文翻译成市场含义，这是通往"资金链条"的第一步。</span>
+    </div>
+  </section>
+
+  <!-- 新闻聚合 -->
+  <section>
+    <h2>新闻聚合（配套管线）</h2>
+    <div class="hint">为政策追踪提供每日信息原料。</div>
+    <div class="grid">
+      <div class="card"><div class="num">6</div><div class="label">数据源（人民网 / FT / 光明网 / 财经网 / Reuters / Nikkei）</div></div>
+      <div class="card"><div class="num">4</div><div class="label">维度主题词匹配（地缘 / 大国关系 / 宏观 / 科技）</div></div>
+      <div class="card"><div class="num">2</div><div class="label">层反垃圾过滤</div></div>
+      <div class="card"><div class="num">51</div><div class="label">期日报，每日自动分类 + 定时推送</div></div>
+    </div>
+  </section>
+
+  <!-- 技术栈 -->
+  <section>
+    <h2>技术栈</h2>
+    <div class="tags">
+      <span class="tag">Python</span>
+      <span class="tag">LLM Agent</span>
+      <span class="tag">curl_cffi（TLS 指纹反爬）</span>
+      <span class="tag">正则 + 4-gram 匹配</span>
+      <span class="tag">cron 定时任务</span>
+      <span class="tag">JSON 状态归档</span>
+      <span class="tag">多源 RSS</span>
+    </div>
+  </section>
+
+</div>
+</body>
+</html>
